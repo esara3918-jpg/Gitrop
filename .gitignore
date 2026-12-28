@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.firebase/
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+ios/App/CapApp-SPM/symlinks/

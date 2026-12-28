@@ -1,0 +1,36 @@
+name: Web
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Test security rules
+        run: npm run test:rules
+      - name: Build website
+        env:
+          FIREBASE_ENV: ${{ vars.FIREBASE_ENV }}
+        run: |
+          printf '%s\n' "$FIREBASE_ENV" > .env
+          npm run build
+      - uses: actions/upload-artifact@v7
+        with: { name: git-rop-web, path: dist }
+      - name: Deploy to Firebase
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret: skipping deploy."; exit 0; fi
+          printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          PROJECT=$(node -p "require(process.env.RUNNER_TEMP + '/sa.json').project_id")
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx firebase deploy --project "$PROJECT" --non-interactive --only hosting,firestore,storage
