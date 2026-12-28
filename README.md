@@ -1,7 +1,7 @@
 # git rop
 
 A video-sharing app for the web, Android and iOS, with its own name, mark and design.
-React + TypeScript, Firebase (Auth, Firestore, Storage, Hosting) and Capacitor.
+React + TypeScript, Firebase (Auth, Firestore, Storage), GitHub Pages and Capacitor.
 
 ## Features
 
@@ -35,17 +35,14 @@ before sharing the site. A budget alert warns you; it does not stop charges.
    - **Web** app. Copy its config values.
    - **Android** app, package `com.gitrop.app`. Add your signing key's SHA-1 (step 3), then download `google-services.json`.
    - **iOS** app, bundle ID `com.gitrop.app`. Download `GoogleService-Info.plist`.
-5. **Google Auth Platform** in Google Cloud: set the app name and support email, and add `/#/privacy` and `/#/terms` of your site as the policy links.
-6. **Authentication > Settings > Authorized domains:** add your own domain if you use one (`web.app` domains and `localhost` are already there).
+5. **Google Auth Platform** in Google Cloud: set the app name and support email, and add `https://esara3918-jpg.github.io/Gitrop/#/privacy` and `.../#/terms` as the policy links.
+6. **Authentication > Settings > Authorized domains:** add `esara3918-jpg.github.io` (needed for Google sign-in on the website), plus your own domain if you use one.
 
-## 2. Put it on GitHub
+## 2. Turn on GitHub Pages
 
-Create an empty repository called `git-rop`, then from this folder:
-
-```bash
-git remote add origin https://github.com/YOUR_NAME/git-rop.git
-git push -u origin main
-```
+In the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+The website is then published at <https://esara3918-jpg.github.io/Gitrop/> on every push to `main`.
+Set `VITE_PUBLIC_URL=https://esara3918-jpg.github.io/Gitrop` in `FIREBASE_ENV` so share links point there.
 
 ## 3. Android signing key
 
@@ -66,13 +63,13 @@ base64 -w0 gitrop.keystore                                  # value for the secr
 | Secret | `GOOGLE_SERVICE_INFO_PLIST` | contents of `GoogleService-Info.plist` |
 | Secret | `ANDROID_KEYSTORE_BASE64` | the base64 text from step 3 |
 | Secret | `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
-| Secret | `FIREBASE_SERVICE_ACCOUNT` | optional: a service account key (JSON) with the Firebase Admin role, for auto-deploy |
+| Secret | `FIREBASE_SERVICE_ACCOUNT` | optional: a service account key (JSON) with the Firebase Admin role, to deploy the database and storage rules automatically |
 
 ## 5. Builds (Actions tab)
 
 | Workflow | Runs on | Download |
 |---|---|---|
-| **Web** | push to `main` | website files; also deploys if the service account secret is set |
+| **Web** | push to `main` | the website on GitHub Pages; also deploys Firebase rules if the service account secret is set |
 | **Android APK** | push to `main`, `v*` tags, or *Run workflow* | `git-rop-apk` |
 | **iOS IPA** | `v*` tags or *Run workflow* | `git-rop-ipa` (unsigned) |
 
@@ -89,7 +86,7 @@ Needs Node 24.
 npm ci
 cp .env.example .env       # fill it in
 npm run dev
-npx firebase deploy --project YOUR_PROJECT_ID   # after `npm run build` and `npx firebase login`
+npx firebase deploy --only firestore,storage --project YOUR_PROJECT_ID   # after `npx firebase login`
 ```
 
 The first deploy asks to let Storage rules read Firestore. Say yes. Firestore indexes take a few minutes to build.

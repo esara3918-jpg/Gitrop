@@ -25,12 +25,34 @@ jobs:
           npm run build
       - uses: actions/upload-artifact@v7
         with: { name: git-rop-web, path: dist }
-      - name: Deploy to Firebase
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with: { path: dist }
+      # GitHub Pages only hosts the website. The database and storage rules live in Firebase.
+      - name: Deploy Firebase rules
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$SERVICE_ACCOUNT" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret: skipping deploy."; exit 0; fi
+          if [ -z "$SERVICE_ACCOUNT" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret: skipping rules deploy."; exit 0; fi
           printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           PROJECT=$(node -p "require(process.env.RUNNER_TEMP + '/sa.json').project_id")
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx firebase deploy --project "$PROJECT" --non-interactive --only hosting,firestore,storage
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx firebase deploy --project "$PROJECT" --non-interactive --only firestore,storage
+
+  pages:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
