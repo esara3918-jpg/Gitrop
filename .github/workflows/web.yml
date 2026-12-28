@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 25 }
       - run: npm ci
       - name: Test security rules
         run: npm run test:rules

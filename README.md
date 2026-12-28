@@ -94,7 +94,7 @@ npx firebase deploy --project YOUR_PROJECT_ID   # after `npm run build` and `npx
 
 The first deploy asks to let Storage rules read Firestore. Say yes. Firestore indexes take a few minutes to build.
 
-To verify the security rules: `npm run test:rules` (needs Java 21).
+To verify the security rules: `npm run test:rules` (needs Java 25).
 
 ## Make yourself a moderator
 

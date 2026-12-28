@@ -1,4 +1,4 @@
-// Run with `npm run test:rules` (needs Java 21). Checks the security rules against the Firebase emulator.
+// Run with `npm run test:rules` (needs Java 25). Checks the security rules against the Firebase emulator.
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc, writeBatch, increment, serverTimestamp, deleteDoc } from 'firebase/firestore';
